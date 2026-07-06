@@ -1,0 +1,32 @@
+/**
+ * @FilePath: /src/styles/main.css
+ * @Description: 全局样式入口（主题导入 + Tailwind 指令 + 基础重置）
+ * @Author: 大橘
+ * @Date: 2026-07-06
+ * @LastEditors: 大橘
+ * @LastEditTime: 2026-07-06
+ */
+@import './theme.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* 基础重置 */
+* {
+  border-color: var(--color-border);
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-bg);
+  color: var(--color-fg);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: var(--text-base);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#app {
+  min-height: 100vh;
+}

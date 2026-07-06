@@ -1,0 +1,81 @@
+/**
+ * @FilePath: /src/styles/theme.css
+ * @Description: 主题变量系统（亮色默认 + 暗色 .dark 覆盖）
+ * @Author: 大橘
+ * @Date: 2026-07-06
+ * @LastEditors: 大橘
+ * @LastEditTime: 2026-07-06
+ */
+
+/* 亮色主题（默认） */
+:root {
+  /* 背景色层级（由浅到深） */
+  --color-bg: #ffffff;            /* 主背景色 */
+  --color-bg-soft: #fafaf9;       /* 次背景色（卡片、输入框背景） */
+  --color-bg-deep: #f4f4f5;       /* 深背景色（代码块、输出区） */
+
+  /* 文字色 */
+  --color-fg: #18181b;            /* 主文字色 */
+  --color-fg-soft: #71717a;       /* 次文字色（描述、占位符） */
+
+  /* 边框色 */
+  --color-border: #e4e4e7;        /* 边框色 */
+
+  /* 主色（橘色，呼应大橘） */
+  --color-primary: #f97316;       /* 主色 */
+  --color-primary-soft: #fed7aa;  /* 主色浅背景 */
+  --color-primary-hover: #ea580c; /* 主色 hover 态 */
+  --color-on-primary: #ffffff;    /* 主色背景上的文字色 */
+
+  /* 功能色 */
+  --color-danger: #ef4444;        /* 危险色（删除、隐藏） */
+  --color-danger-soft: rgba(239, 68, 68, 0.1); /* 危险色浅背景 */
+
+  /* 阴影 */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+
+  /* 圆角 */
+  --radius-card: 1rem;            /* 卡片圆角（16px） */
+  --radius-btn: 0.5rem;           /* 按钮/输入区圆角（8px） */
+  --radius-sm: 0.25rem;           /* 小元素圆角（4px，内部输入框、代码块） */
+
+  /* 间距系统（4px 基准） */
+  --space-1: 0.25rem;             /* 4px */
+  --space-2: 0.5rem;              /* 8px */
+  --space-3: 0.75rem;             /* 12px */
+  --space-4: 1rem;                /* 16px */
+  --space-5: 1.25rem;             /* 20px */
+  --space-6: 1.5rem;              /* 24px */
+  --space-8: 2rem;                /* 32px */
+
+  /* 字号系统 */
+  --text-xs: 0.75rem;             /* 12px：代码、小字 */
+  --text-sm: 0.8125rem;           /* 13px：次正文 */
+  --text-base: 0.875rem;          /* 14px：正文 */
+  --text-lg: 1rem;                /* 16px：描述、子标题 */
+  --text-xl: 1.125rem;            /* 18px：区块标题 */
+  --text-2xl: 1.75rem;            /* 28px：工具页标题 */
+  --text-3xl: 2.25rem;            /* 36px：首页标题 */
+
+  /* 代码字体 */
+  --font-mono: ui-monospace, Consolas, monospace;
+}
+
+/* 暗色主题（.dark 类由 VueUse useColorMode 添加到 html 元素） */
+.dark {
+  --color-bg: #18181b;
+  --color-bg-soft: #27272a;
+  --color-bg-deep: #18181b;       /* 暗色模式代码块用主背景 */
+  --color-fg: #fafafa;
+  --color-fg-soft: #a1a1aa;
+  --color-border: #3f3f46;
+  --color-primary: #fb923c;
+  --color-primary-soft: rgba(251, 146, 60, 0.15);
+  --color-primary-hover: #fdba74;
+  --color-on-primary: #18181b;    /* 暗色模式主色背景上用深色文字 */
+  --color-danger: #f87171;
+  --color-danger-soft: rgba(248, 113, 113, 0.15);
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -2px rgba(0, 0, 0, 0.4);
+}
