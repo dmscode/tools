@@ -15,7 +15,7 @@ export const tools: ToolMeta[] = [
     name: 'Obsidian 文件树定制器',
     description: '为 Obsidian 文件树生成自定义图标和隐藏规则的 CSS Snippet',
     icon: '🗂️',
-    group: '开发者',
+    group: 'Obsidian',
     keywords: ['Obsidian', '文件树', '图标', 'CSS', 'Snippet', 'emoji', '隐藏'],
     entry: () => import('@/tools/obsidian-file-tree/index.vue'),
   },

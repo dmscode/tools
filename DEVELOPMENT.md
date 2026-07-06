@@ -47,20 +47,47 @@ src/
 
 ### 3.1 色彩系统
 
+#### 基础色
+
 | 变量 | 亮色 | 暗色 | 用途 |
 |------|------|------|------|
 | `--color-bg` | `#ffffff` | `#18181b` | 主背景 |
 | `--color-bg-soft` | `#fafaf9` | `#27272a` | 卡片/输入框背景 |
 | `--color-bg-deep` | `#f4f4f5` | `#18181b` | 代码块/输出区深背景 |
+| `--color-bg-dark` | `#18181b` | `#0a0a0b` | 深色锚点（导航栏） |
 | `--color-fg` | `#18181b` | `#fafafa` | 主文字 |
 | `--color-fg-soft` | `#71717a` | `#a1a1aa` | 次文字/占位符 |
+| `--color-fg-on-dark` | `#fafafa` | `#fafafa` | 深色背景上的文字 |
+| `--color-fg-on-dark-soft` | `#a1a1aa` | `#71717a` | 深色背景上的次文字 |
 | `--color-border` | `#e4e4e7` | `#3f3f46` | 边框 |
+| `--color-border-dark` | `#3f3f46` | `#27272a` | 深色背景上的边框 |
+
+#### 主色与功能色
+
+| 变量 | 亮色 | 暗色 | 用途 |
+|------|------|------|------|
 | `--color-primary` | `#f97316` | `#fb923c` | 主色（橘） |
 | `--color-primary-soft` | `#fed7aa` | `rgba(251,146,60,0.15)` | 主色浅背景 |
 | `--color-primary-hover` | `#ea580c` | `#fdba74` | 主色 hover |
 | `--color-on-primary` | `#ffffff` | `#18181b` | 主色按钮上的文字色 |
+| `--gradient-primary` | `linear-gradient(135deg, #f97316, #ea580c)` | `linear-gradient(135deg, #fb923c, #f97316)` | 主色渐变 |
 | `--color-danger` | `#ef4444` | `#f87171` | 危险色（删除/隐藏） |
 | `--color-danger-soft` | `rgba(239,68,68,0.1)` | `rgba(248,113,113,0.15)` | 危险色浅背景 |
+
+#### 分组强调色
+
+每个分组对应一组强调色（主色 + 浅背景），定义在 [src/types/tool.ts](file:///f:/WorkSpace/ForAI/静态工具站/src/types/tool.ts) 的 `groupColorMap`。
+
+| 分组 | 变量名 | 亮色 | 暗色 |
+|------|--------|------|------|
+| 文本处理 | `--color-group-text` | `#3b82f6` 蓝 | `#60a5fa` |
+| 格式转换 | `--color-group-convert` | `#10b981` 绿 | `#34d399` |
+| 编码解码 | `--color-group-code` | `#8b5cf6` 紫 | `#a78bfa` |
+| 计算工具 | `--color-group-calc` | `#f59e0b` 琥珀 | `#fbbf24` |
+| 开发者 | `--color-group-dev` | `#06b6d4` 青 | `#22d3ee` |
+| Obsidian | `--color-group-obsidian` | `#a855f7` 紫罗兰 | `#c084fc` |
+
+新增分组时需要在 `groupColorMap` 中添加配色映射，并在 `theme.css` 中定义对应的 CSS 变量。
 
 ### 3.2 间距系统（4px 基准）
 
@@ -96,15 +123,33 @@ src/
 
 ### 3.5 阴影系统
 
-| 变量 | 亮色 | 暗色 |
-|------|------|------|
-| `--shadow-sm` | `0 1px 2px 0 rgba(0,0,0,0.05)` | `0 1px 2px 0 rgba(0,0,0,0.3)` |
-| `--shadow-md` | `0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -2px rgba(0,0,0,0.1)` | `0 4px 6px -1px rgba(0,0,0,0.4), 0 2px 4px -2px rgba(0,0,0,0.4)` |
+| 变量 | 亮色 | 暗色 | 用途 |
+|------|------|------|------|
+| `--shadow-sm` | `0 1px 2px 0 rgba(0,0,0,0.05)` | `0 1px 2px 0 rgba(0,0,0,0.3)` | 卡片默认阴影 |
+| `--shadow-md` | `0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -2px rgba(0,0,0,0.1)` | `0 4px 6px -1px rgba(0,0,0,0.4), 0 2px 4px -2px rgba(0,0,0,0.4)` | 卡片 hover、输出区 |
+| `--shadow-lg` | `0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1)` | `0 10px 15px -3px rgba(0,0,0,0.5), 0 4px 6px -4px rgba(0,0,0,0.5)` | 卡片 hover 强调 |
+| `--shadow-primary` | `0 8px 24px -8px rgba(249,115,22,0.3)` | `0 8px 24px -8px rgba(251,146,60,0.4)` | 主色元素阴影（banner） |
 
 ### 3.6 字体
 
 - 正文字体：`system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif`
-- 代码字体变量：`--font-mono: ui-monospace, Consolas, monospace`
+- 代码字体变量：`--font-mono: ui-monospace, 'SF Mono', Consolas, 'Cascadia Code', monospace`
+
+### 3.7 装饰元素
+
+| 变量 | 用途 |
+|------|------|
+| `--grid-pattern` | 网格背景纹理（Hero 区、banner 装饰） |
+| `--grid-size` | 网格尺寸（24px） |
+
+### 3.8 极客风格细节
+
+- **终端提示符 `>`**：导航栏标题前，等宽字体，主色
+- **注释符 `//`**：副标题前，等宽字体，主色
+- **等宽字体统计**：首页 Hero 区显示 `N tools · N groups · v1.0`
+- **终端三色圆点**：所有代码/输出区顶部（红黄绿）
+- **彩色状态点**：分组标题前的竖条，使用分组色
+- **网格背景纹理**：Hero 区、工具页 banner 内部
 
 ## 四、新增工具指南
 

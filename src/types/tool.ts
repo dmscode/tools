@@ -1,6 +1,6 @@
 /**
  * @FilePath: /src/types/tool.ts
- * @Description: 工具元数据类型定义（ToolMeta、ToolGroup）
+ * @Description: 工具元数据类型定义（ToolMeta、ToolGroup + 分组配色映射）
  * @Author: 大橘
  * @Date: 2026-07-06
  * @LastEditors: 大橘
@@ -9,7 +9,17 @@
 import type { Component } from 'vue'
 
 /** 工具分组标识（新增分组时扩展此联合类型） */
-export type ToolGroup = '文本处理' | '格式转换' | '编码解码' | '计算工具' | '开发者'
+export type ToolGroup = '文本处理' | '格式转换' | '编码解码' | '计算工具' | '开发者' | 'Obsidian'
+
+/** 分组配色映射：分组名 → 对应的 CSS 变量名（主色 + 浅背景色） */
+export const groupColorMap: Record<ToolGroup, { color: string; soft: string }> = {
+  '文本处理': { color: 'var(--color-group-text)', soft: 'var(--color-group-text-soft)' },
+  '格式转换': { color: 'var(--color-group-convert)', soft: 'var(--color-group-convert-soft)' },
+  '编码解码': { color: 'var(--color-group-code)', soft: 'var(--color-group-code-soft)' },
+  '计算工具': { color: 'var(--color-group-calc)', soft: 'var(--color-group-calc-soft)' },
+  '开发者': { color: 'var(--color-group-dev)', soft: 'var(--color-group-dev-soft)' },
+  'Obsidian': { color: 'var(--color-group-obsidian)', soft: 'var(--color-group-obsidian-soft)' },
+}
 
 /** 工具元数据：描述一个工具的所有展示信息 */
 export interface ToolMeta {

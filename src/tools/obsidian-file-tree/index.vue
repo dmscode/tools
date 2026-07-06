@@ -9,9 +9,13 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
 import { useClipboard } from '@vueuse/core'
+import { Copy, Check, Download, Plus, Trash2 } from 'lucide-vue-next'
 import BaseLayout from '@/components/common/BaseLayout.vue'
 import { generateSnippet, parseRules, rulesToText, stripVariationSelector, applyVariationSelector, encodeSvgForDataUri } from './logic'
 import type { Rule, MatchMode, RuleType, IconMode, SvgDefinition, SvgDefaults } from './logic'
+
+/** 下载文件名 */
+const DOWNLOAD_FILENAME = 'DMS-filetree-snippet.css'
 
 const { copy, copied } = useClipboard()
 
@@ -135,6 +139,20 @@ async function handleCopy() {
   await copy(output.value)
 }
 
+/** 下载生成的 CSS 文件 */
+function handleDownload() {
+  if (!output.value.trim()) return
+  const blob = new Blob([output.value], { type: 'text/css;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = DOWNLOAD_FILENAME
+  document.body.appendChild(a)
+  a.click()
+  document.body.removeChild(a)
+  URL.revokeObjectURL(url)
+}
+
 async function copyVariationSelector(selector: string) {
   await copy(selector)
 }
@@ -173,11 +191,11 @@ function clearSvgOverride(id: string) {
 </script>
 
 <template>
-  <BaseLayout>
+  <BaseLayout
+    title="🗂️ Obsidian 文件树定制器"
+    description="为 Obsidian 文件树生成自定义图标和隐藏规则的 CSS Snippet"
+  >
     <div class="obsidian-tool">
-      <h1 class="tool-title">🗂️ Obsidian 文件树定制器</h1>
-      <p class="tool-desc">为 Obsidian 文件树生成自定义图标和隐藏规则的 CSS Snippet</p>
-
       <!-- 规则说明 -->
       <div class="rules-info">
         <h2 class="info-title">规则格式说明</h2>
@@ -273,7 +291,10 @@ function clearSvgOverride(id: string) {
         <div class="svg-defs-section">
           <div class="form-header">
             <span class="form-label">🎨 SVG 定义</span>
-            <button class="add-btn" @click="addSvgDefinition">+ 添加 SVG</button>
+            <button class="add-btn" @click="addSvgDefinition">
+              <Plus :size="16" />
+              <span>添加 SVG</span>
+            </button>
           </div>
           <div v-if="svgDefinitions.length === 0" class="empty-tip small">
             <p>暂无 SVG 定义，点击「添加 SVG」开始创建</p>
@@ -298,7 +319,9 @@ function clearSvgOverride(id: string) {
                     }"
                   ></div>
                 </div>
-                <button class="delete-btn" @click="removeSvgDefinition(def.id)">✕</button>
+                <button class="delete-btn" @click="removeSvgDefinition(def.id)" title="删除">
+                  <Trash2 :size="14" />
+                </button>
               </div>
               <textarea
                 class="svg-content-input"
@@ -349,7 +372,10 @@ function clearSvgOverride(id: string) {
         <!-- 规则列表 -->
         <div class="form-header">
           <span class="form-label">规则列表</span>
-          <button class="add-btn" @click="addRule">+ 添加规则</button>
+          <button class="add-btn" @click="addRule">
+            <Plus :size="16" />
+            <span>添加规则</span>
+          </button>
         </div>
 
         <div class="rules-list">
@@ -424,7 +450,9 @@ function clearSvgOverride(id: string) {
               </div>
 
               <div class="rule-cell action-cell">
-                <button class="delete-btn" @click="removeRule(rule.id)">✕</button>
+                <button class="delete-btn" @click="removeRule(rule.id)" title="删除">
+                  <Trash2 :size="14" />
+                </button>
               </div>
             </div>
 
@@ -480,13 +508,26 @@ function clearSvgOverride(id: string) {
         </div>
       </div>
 
-      <!-- 输出区域 -->
+      <!-- 输出区域（终端风格） -->
       <div class="output-area">
         <div class="output-header">
-          <span class="output-label">生成的 CSS Snippet</span>
-          <button class="copy-btn" @click="handleCopy" :disabled="!output.trim()">
-            {{ copied ? '✓ 已复制' : '📋 复制' }}
-          </button>
+          <div class="terminal-dots">
+            <span class="dot dot-red"></span>
+            <span class="dot dot-yellow"></span>
+            <span class="dot dot-green"></span>
+          </div>
+          <span class="output-label">DMS-filetree-snippet.css</span>
+          <div class="output-actions">
+            <button class="copy-btn" @click="handleCopy" :disabled="!output.trim()" :title="'复制'">
+              <Check v-if="copied" :size="16" />
+              <Copy v-else :size="16" />
+              <span class="btn-text">{{ copied ? '已复制' : '复制' }}</span>
+            </button>
+            <button class="copy-btn" @click="handleDownload" :disabled="!output.trim()" :title="'下载'">
+              <Download :size="16" />
+              <span class="btn-text">下载</span>
+            </button>
+          </div>
         </div>
         <pre class="output-code"><code>{{ output || '生成的 CSS 将显示在这里...' }}</code></pre>
       </div>
@@ -495,23 +536,10 @@ function clearSvgOverride(id: string) {
 </template>
 
 <style scoped>
-/* #region 页面头部 */
+/* #region 工具容器 */
 .obsidian-tool {
   max-width: 800px;
-}
-
-.tool-title {
-  font-size: var(--text-2xl);
-  font-weight: 700;
-  color: var(--color-fg);
-  margin: 0 0 var(--space-3);
-}
-
-.tool-desc {
-  font-size: var(--text-lg);
-  color: var(--color-fg-soft);
-  margin: 0 0 var(--space-6);
-  line-height: 1.6;
+  margin: 0 auto;
 }
 /* #endregion */
 
@@ -538,9 +566,33 @@ function clearSvgOverride(id: string) {
 
 .info-card {
   padding: var(--space-4);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-btn);
   border: 1px solid var(--color-border);
   background-color: var(--color-bg);
+  box-shadow: var(--shadow-sm);
+  border-left: 3px solid var(--color-primary);
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.info-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+
+.info-card:nth-child(2) {
+  border-left-color: var(--color-group-obsidian);
+}
+
+.info-card:nth-child(3) {
+  border-left-color: var(--color-danger);
+}
+
+.info-card:nth-child(4) {
+  border-left-color: var(--color-group-dev);
+}
+
+.info-card:nth-child(5) {
+  border-left-color: var(--color-group-text);
 }
 
 .info-card-title {
@@ -854,6 +906,9 @@ function clearSvgOverride(id: string) {
 }
 
 .add-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-sm);
   border: 1px solid var(--color-primary);
@@ -1139,30 +1194,67 @@ function clearSvgOverride(id: string) {
 }
 /* #endregion */
 
-/* #region 输出区 */
+/* #region 输出区（终端风格） */
 .output-area {
   background-color: var(--color-bg-deep);
   border-radius: var(--radius-btn);
   border: 1px solid var(--color-border);
   overflow: hidden;
+  box-shadow: var(--shadow-md);
 }
 
 .output-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: var(--space-3) var(--space-3);
-  background-color: var(--color-bg);
-  border-bottom: 1px solid var(--color-border);
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--color-bg-dark);
+  border-bottom: 1px solid var(--color-border-dark);
+}
+
+/* 终端三色圆点 */
+.terminal-dots {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.dot-red {
+  background-color: #ff5f56;
+}
+
+.dot-yellow {
+  background-color: #ffbd2e;
+}
+
+.dot-green {
+  background-color: #27c93f;
 }
 
 .output-label {
-  font-size: var(--text-base);
-  font-weight: 600;
-  color: var(--color-fg);
+  flex: 1;
+  font-size: var(--text-sm);
+  font-family: var(--font-mono);
+  font-weight: 500;
+  color: var(--color-fg-on-dark-soft);
+}
+
+/* 操作按钮组 */
+.output-actions {
+  display: flex;
+  gap: var(--space-2);
 }
 
 .copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-sm);
   border: 1px solid var(--color-primary);
@@ -1171,6 +1263,10 @@ function clearSvgOverride(id: string) {
   font-size: var(--text-xs);
   cursor: pointer;
   transition: background-color 0.2s ease;
+}
+
+.btn-text {
+  line-height: 1;
 }
 
 .copy-btn:hover:not(:disabled) {

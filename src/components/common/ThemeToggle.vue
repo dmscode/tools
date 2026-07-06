@@ -1,6 +1,6 @@
 /**
  * @FilePath: /src/components/common/ThemeToggle.vue
- * @Description: 明暗主题切换按钮（使用 VueUse useColorMode，自动持久化）
+ * @Description: 明暗主题切换按钮（适配渐变背景）
  * @Author: 大橘
  * @Date: 2026-07-06
  * @LastEditors: 大橘
@@ -8,6 +8,7 @@
  */
 <script setup lang="ts">
 import { useColorMode } from '@vueuse/core'
+import { Sun, Moon } from 'lucide-vue-next'
 
 // useColorMode 自动管理 .dark 类的添加/移除，并持久化到 localStorage
 const mode = useColorMode()
@@ -25,7 +26,8 @@ function toggle() {
     :title="mode === 'dark' ? '切换到亮色模式' : '切换到暗色模式'"
     :aria-label="mode === 'dark' ? '切换到亮色模式' : '切换到暗色模式'"
   >
-    <span class="toggle-icon">{{ mode === 'dark' ? '☀️' : '🌙' }}</span>
+    <Sun v-if="mode === 'dark'" :size="18" />
+    <Moon v-else :size="18" />
   </button>
 </template>
 
@@ -37,24 +39,21 @@ function toggle() {
   width: 36px;
   height: 36px;
   border-radius: var(--radius-btn);
-  border: 1px solid var(--color-border);
-  background-color: var(--color-bg-soft);
+  border: none;
+  background: rgba(0, 0, 0, 0.15);
+  backdrop-filter: blur(8px);
+  color: #ffffff;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
 .theme-toggle:hover {
-  background-color: var(--color-primary-soft);
-  border-color: var(--color-primary);
+  background: rgba(0, 0, 0, 0.3);
+  transform: scale(1.05);
 }
 
 .theme-toggle:focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid #ffffff;
   outline-offset: 2px;
-}
-
-.toggle-icon {
-  font-size: 18px;
-  line-height: 1;
 }
 </style>
