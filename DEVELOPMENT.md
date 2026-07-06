@@ -263,7 +263,38 @@ npm run build    # 类型检查 + 构建（tsc && vite build）
 npm run preview  # 预览构建产物
 ```
 
-## 九、路径别名
+## 九、GitHub Pages 自动部署
+
+### 9.1 工作流配置
+
+项目已配置 GitHub Actions 自动部署，推送到 `main` 分支时触发：
+
+- 工作流文件：[.github/workflows/deploy.yml](file:///f:/WorkSpace/ForAI/静态工具站/.github/workflows/deploy.yml)
+- 使用 `peaceiris/actions-gh-pages@v4` 将 `dist` 目录部署到 `gh-pages` 分支
+- 自定义域名：`tools.zji.me`（通过 CNAME 文件配置）
+
+### 9.2 环境变量
+
+| 变量 | 默认值 | 用途 |
+|------|--------|------|
+| `VITE_BASE_URL` | `/` | 应用基础路径，用于 Vite 和 Vue Router |
+
+### 9.3 首次部署步骤
+
+1. 在 GitHub 仓库设置中，启用 **GitHub Pages**，选择 `gh-pages` 分支
+2. 在仓库设置 → **Pages** → **Custom domain** 中设置 `tools.zji.me`
+3. 推送代码到 `main` 分支，自动触发部署
+
+### 9.4 本地构建测试
+
+如需测试生产环境构建：
+
+```bash
+VITE_BASE_URL=/ npm run build
+npm run preview
+```
+
+## 十、路径别名
 
 - `@` → `src/`（在 vite.config.ts 和 tsconfig.json 中同步配置）
 - 使用 `@/components/...`、`@/tools/...` 等绝对路径导入
