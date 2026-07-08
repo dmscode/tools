@@ -12,6 +12,7 @@
 | Vue Router 4 | ^4.6.4 | 路由（根据工具注册自动生成） |
 | VueUse | ^14.3.0 | 组合式工具库（`useColorMode`、`useClipboard` 等） |
 | Tailwind CSS v3 | ^3.4.19 | 原子化 CSS（主题色映射到 CSS 变量） |
+| lucide-vue-next | ^0.577.0 | 图标库（Vue 3 组件，统一图标风格） |
 
 ## 二、项目结构
 
@@ -19,12 +20,14 @@
 src/
 ├── components/
 │   └── common/                 # 通用组件
-│       ├── AppNav.vue          # 顶部导航
-│       ├── BaseLayout.vue      # 基础布局
-│       ├── ThemeToggle.vue     # 明暗主题切换
-│       └── ToolCard.vue        # 工具卡片
+│       ├── AppHeader.vue       # 统一页头（导航栏 + 标题 + 描述，支持 props/slots 扩展）
+│       ├── BaseLayout.vue      # 基础布局（透传 props 和 slots 给 AppHeader）
+│       ├── ThemeToggle.vue     # 明暗主题切换（lucide Sun/Moon 图标）
+│       └── ToolCard.vue        # 工具卡片（lucide ArrowRight 图标）
 ├── data/
-│   └── tools.ts                # 工具注册表（路由据此自动生成）
+│   ├── tools.ts                # 工具注册表（路由据此自动生成）
+│   ├── gradients.ts            # 渐变预设（31 种精选 + randomGradient()）
+│   └── catQuotes.ts            # 猫猫语录（200 条 + randomCatQuote()）
 ├── router/
 │   └── index.ts                # 路由配置
 ├── styles/
@@ -32,6 +35,8 @@ src/
 │   └── theme.css               # 主题变量（亮色 + 暗色）
 ├── tools/                      # 工具实现（每个工具一个目录）
 │   └── obsidian-file-tree/     # Obsidian 文件树定制器
+│       ├── index.vue           # UI 组件（表单/文本双模式）
+│       └── logic.ts            # 核心逻辑（规则解析、CSS 生成、彩虹功能）
 ├── types/
 │   └── tool.ts                 # 工具元数据类型
 ├── views/
@@ -230,15 +235,19 @@ export type ToolGroup = '文本处理' | '格式转换' | '编码解码' | '计�
 
 ### 5.1 BaseLayout
 
-所有页面必须使用 `BaseLayout` 包裹，提供统一的导航栏和内容容器。
+所有页面必须使用 `BaseLayout` 包裹，它透传 `title`/`description` props 和 `hero`/`hero-extra` slots 给 `AppHeader` 组件，提供统一的页头（导航栏 + 标题 + 描述）和内容容器。
 
 ```vue
-<BaseLayout>
+<BaseLayout title="🛠️ 工具标题" description="一句话描述">
+  <template #hero-extra>
+    <!-- 可选：标题区额外内容（如统计条） -->
+  </template>
   <!-- 主体内容 -->
 </BaseLayout>
 ```
 
 - 内容区 `max-width: 1200px`，工具页可内部收窄到 640~800px
+- `AppHeader` 组件整合了顶部导航栏、页面标题、描述，支持随机渐变背景和猫猫语录 hover 效果
 
 ### 5.2 样式规范
 
@@ -339,12 +348,184 @@ VITE_BASE_URL=/ npm run build
 npm run preview
 ```
 
-## 十、路径别名
+## 十、Obsidian 文件树定制器
+
+Obsidian 文件树定制器是一个 CSS Snippet 生成工具，支持自定义图标、隐藏规则、SVG 图标和彩虹着色。核心逻辑在 [src/tools/obsidian-file-tree/logic.ts](file:///f:/WorkSpace/ForAI/静态工具站/src/tools/obsidian-file-tree/logic.ts)，UI 在 [index.vue](file:///f:/WorkSpace/ForAI/静态工具站/src/tools/obsidian-file-tree/index.vue)。
+
+### 10.1 规则类型
+
+| 类型 | 前缀 | 用途 |
+|------|------|------|
+| 图标规则 | `+` | 为文件夹/文件设置 emoji 或 SVG 图标 |
+| 隐藏规则 | `-` | 隐藏指定路径的文件夹/文件 |
+| 彩虹规则 | `=` | 为同级元素循环着色（背景/文字/边框） |
+
+### 10.2 特殊路径语法
+
+使用 `[[[...]]]` 三重方括号匹配通用类型，无需具体路径：
+
+| 语法 | 含义 |
+|------|------|
+| `[[[folder:open]]]` | 打开的文件夹 |
+| `[[[folder:close]]]` | 关闭的文件夹 |
+| `[[[file]]]` | 所有文件 |
+| `[[[file:jpg\|png]]]` | 指定后缀的文件（竖线分隔） |
+
+### 10.3 SVG 图标
+
+SVG 图标使用 CSS `mask` 技术着色，支持全局默认设定和单条规则覆盖：
+
+- 共用属性集中定义一次（绝对定位、宽高、mask 属性）
+- 单条规则只输出差异属性（`--filetree-icon-svg` 必需，`--filetree-icon-size`/`--filetree-icon-color` 可选）
+- CSS 变量使用 `--filetree-icon-*` 前缀避免冲突
+- SVG data URI 编码：`#`→`%23`，双引号→单引号→`%27`，压缩空白
+
+### 10.4 彩虹模式
+
+为同级文件夹/文件循环着色，支持三种颜色模式和四种范围。
+
+**颜色模式：**
+
+| 模式 | 实现方式 |
+|------|----------|
+| 背景色（默认） | `::after` 伪元素 + `inset: 0` + `z-index: -1` |
+| 文字色 | 设置 `color` 和 `--filetree-icon-color` |
+| 边框 | `::after` 伪元素设置 `border-color`，支持各方向独立配置 |
+
+**文本规则格式：**
+
+```
+= [folder:|file:][text|border_symbols] colors[/N][/opacity]
+```
+
+- `folder:` / `file:` — 指定范围（省略则共用池）
+- `text` — 文字模式；`<` `>` `=` `_` 组合 — 边框模式（省略则背景模式）
+- `colors` — 竖线分隔的 hex 颜色列表
+- `/N` — 从渐变等距提取 N 个颜色（整数 ≥ 2）
+- `/0.x` — 透明度（小数 0~1），与 `/N` 顺序任意
+
+**边框符号：**
+
+| 符号 | 含义 |
+|------|------|
+| `<` | 左边框普通(2px) |
+| `<<` | 左边框加粗(4px) |
+| `>` | 右边框普通 |
+| `>>` | 右边框加粗 |
+| `=` | 上下边框都有 |
+| `_` | 仅下边框 |
+
+**CSS 生成原则：**
+
+- 先通用属性（变量默认值 + 基础样式），再特定选择器（彩虹颜色变量）
+- 颜色统一使用 `--nav-rainbow-color` 变量
+- 使用 `:nth-child(an+b of S)` 选择器（CSS Level 4，Obsidian 1.4+ 支持）
+- 文件夹和文件独立循环
+
+### 10.5 下载文件名
+
+生成的 CSS 文件统一命名为 `DMS-filetree-snippet.css`。
+
+## 十一、路径别名
 
 - `@` → `src/`（在 vite.config.ts 和 tsconfig.json 中同步配置）
 - 使用 `@/components/...`、`@/tools/...` 等绝对路径导入
 
-## 十、代码规范
+## 十二、通用存储框架
+
+项目提供两层通用存储框架，支持多工具复用：底层工具类 `StorageManager` 和 Vue composable `useLocalStorage`。
+
+### 12.1 目录结构
+
+```
+src/
+├── utils/
+│   └── storage.ts          # StorageManager 底层工具类
+└── composables/
+    └── useLocalStorage.ts  # Vue composable，自动存储响应式数据
+```
+
+### 12.2 StorageManager（底层工具类）
+
+[src/utils/storage.ts](file:///f:/WorkSpace/ForAI/静态工具站/src/utils/storage.ts) 提供基础存储能力：
+
+| 特性 | 说明 |
+|------|------|
+| 命名空间 | 不同工具使用不同命名空间，数据互不干扰 |
+| 过期时间 | 支持 `expiresIn` 设置过期毫秒数，自动清理 |
+| 版本控制 | `version` 属性，新版本不兼容旧版本时自动丢弃旧数据 |
+| 数据校验 | `validator` 函数，加载时校验数据有效性 |
+| 安全降级 | localStorage 不可用时自动降级到默认值 |
+
+**使用示例：**
+
+```typescript
+import { createStorage } from '@/utils/storage'
+
+const storage = createStorage({
+  namespace: 'my-tool',
+  key: 'settings',
+  version: '1.0.0',
+  defaultValue: { theme: 'dark' },
+  validator: (data) => typeof data.theme === 'string',
+})
+
+storage.set({ theme: 'light' })
+const settings = storage.get()
+storage.remove()
+```
+
+### 12.3 useLocalStorage（Vue Composable）
+
+[src/composables/useLocalStorage.ts](file:///f:/WorkSpace/ForAI/静态工具站/src/composables/useLocalStorage.ts) 为 Vue 组件提供响应式存储能力：
+
+- **自动加载**：组件挂载时从 localStorage 加载数据
+- **自动保存**：响应式数据变化时自动保存到 localStorage
+- **深监听**：支持对象/数组的深度监听
+
+**使用示例（单数据）：**
+
+```typescript
+import { useLocalStorage } from '@/composables/useLocalStorage'
+
+const config = useLocalStorage({
+  namespace: 'my-tool',
+  key: 'config',
+  version: '1.0.0',
+  defaultValue: { enabled: true },
+})
+
+// config 是响应式 ref，直接操作即可自动保存
+config.value.enabled = false
+```
+
+**使用示例（多数据）：**
+
+```typescript
+import { useMultiLocalStorage } from '@/composables/useLocalStorage'
+
+const { settings, history, favorites } = useMultiLocalStorage(
+  'my-tool',
+  {
+    settings: { defaultValue: { theme: 'dark' }, version: '1.0.0' },
+    history: { defaultValue: [], expiresIn: 7 * 24 * 60 * 60 * 1000 },
+    favorites: { defaultValue: [], validator: (data) => Array.isArray(data) },
+  }
+)
+```
+
+### 12.4 数据清理
+
+| 函数 | 用途 |
+|------|------|
+| `cleanupNamespace(namespace)` | 清理指定命名空间的所有过期数据 |
+| `cleanupAllExpired()` | 清理所有命名空间的过期数据（建议应用启动时调用） |
+
+### 12.5 在 Obsidian 文件树定制器中的应用
+
+文本规则自动保存到 localStorage，键名为 `obsidian-file-tree:rules`，包含所有规则（图标、SVG、隐藏、彩虹）的完整文本，刷新页面后自动恢复。
+
+## 十三、代码规范
 
 - **TypeScript 优先**：所有逻辑文件使用 `.ts`，组件使用 `<script setup lang="ts">`
 - **类型导入**：使用 `import type { ... }` 导入类型
