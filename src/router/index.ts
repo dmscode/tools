@@ -6,7 +6,7 @@
  * @LastEditors: 大橘
  * @LastEditTime: 2026-07-06
  */
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHashHistory } from 'vue-router'
 import { tools } from '@/data/tools'
 
 /** 路由表：入口页 + 工具页 + 404 */
@@ -30,6 +30,6 @@ const routes = [
 ]
 
 export const router = createRouter({
-  history: createWebHistory(import.meta.env.VITE_BASE_URL || '/'),
+  history: createWebHashHistory(),
   routes,
 })
