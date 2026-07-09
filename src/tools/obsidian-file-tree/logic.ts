@@ -430,13 +430,6 @@ function borderConfigToText(config: BorderConfig): string {
   return s
 }
 
-/** 将 hex 颜色应用透明度，返回 rgba() 或原值 */
-function applyOpacity(hex: string, opacity?: number): string {
-  if (!opacity || opacity >= 1) return hex
-  const [r, g, b] = hexToRgb(hex)
-  return `rgba(${r}, ${g}, ${b}, ${opacity})`
-}
-
 /** 将 ColorPool 序列化为颜色文本（如 #aaa|#bbb/5/0.3，不含 colorMode 前缀） */
 function colorPoolToText(pool: ColorPool): string {
   const parts: string[] = [pool.colors.join('|')]
@@ -468,10 +461,10 @@ export const DEFAULT_RAINBOW: RainbowConfig = {
 
 /**
  * 生成彩虹文件夹/文件的 CSS
- * 原则：先通用属性（变量默认值），再特定选择器（彩虹颜色变量）
+ * 原则：先通用属性（变量默认值 + 基础样式），再特定选择器（彩虹颜色变量）
  * 三种模式：背景色（::after 伪元素）、文字色（color 继承）、边框（border-color）
- * 颜色统一使用 --nav-rainbow-color 变量，透明度通过 rgba() 实现
- * 使用 :nth-child(an+b of S) 语法（CSS Level 4，Obsidian 1.4+ 支持）
+ * 颜色统一使用 --nav-rainbow-color 变量，透明度通过 opacity 属性统一设置
+ * :nth-child(an+b of S) 仅用于颜色变量分配，共用样式用简单选择器
  */
 function generateRainbowCSS(config: RainbowConfig): string {
   // 收集需要处理的目标
@@ -482,7 +475,12 @@ function generateRainbowCSS(config: RainbowConfig): string {
 
   let code = ''
 
-  // 1. 通用属性（变量默认值 + 基础样式，只输出一次）
+  // 检查所有 targets 的透明度是否一致（一致则在通用属性中统一设置）
+  const opacities = targets.map(t => t.pool.opacity)
+  const allSameOpacity = opacities.every(o => o === opacities[0])
+  const sharedOpacity = allSameOpacity ? opacities[0] : undefined
+
+  // 1. 通用属性（变量默认值 + 基础样式，不含 nth-child，覆盖所有元素）
   code += '\n/** -------- 彩虹通用属性 -------- */\n'
   const allTitleSelectors = targets.map(t => `.${t.el} > .${t.el}-title`).join(',\n')
   code += `${allTitleSelectors} {\n`
@@ -494,6 +492,10 @@ function generateRainbowCSS(config: RainbowConfig): string {
   code += '  padding-top: 0;\n'
   code += '  padding-bottom: 0;\n'
   code += '  padding-right: var(--size-4-1);\n'
+  // 透明度统一设置为元素 opacity（不加在颜色上）
+  if (sharedOpacity !== undefined && sharedOpacity < 1) {
+    code += `  opacity: ${sharedOpacity};\n`
+  }
   code += '}\n'
 
   const allContentSelectors = targets.map(t => `.${t.el} > .${t.el}-title > .${t.el}-title-content`).join(',\n')
@@ -511,17 +513,18 @@ function generateRainbowCSS(config: RainbowConfig): string {
 
     const mode = pool.colorMode
     const modeLabel = mode === 'text' ? '前景色' : mode === 'border' ? '边框' : '背景色'
-    code += `\n/** -------- 彩虹${label}（${modeLabel}）-------- */\n`
+    code += `\n/** -------- 彩虹${label}（${modeLabel}） -------- */\n`
 
-    // 生成选择器
-    const titleSelectors = colors.map((_, i) =>
-      `.${el}:nth-child(${colors.length}n+${i + 1} of .${el}) > .${el}-title`
-    )
-    const afterSelectors = titleSelectors.map(s => `${s} > .${el}-title-content::after`)
+    // 如果透明度不一致，在当前 target 单独设置
+    if (!allSameOpacity && pool.opacity !== undefined && pool.opacity < 1) {
+      code += `.${el} > .${el}-title {\n`
+      code += `  opacity: ${pool.opacity};\n`
+      code += '}\n'
+    }
 
     if (mode === 'background') {
-      // 背景模式：::after 伪元素
-      code += afterSelectors.join(',\n') + ' {\n'
+      // 背景模式：::after 伪元素（共用样式，不含 nth-child）
+      code += `.${el} > .${el}-title > .${el}-title-content::after {\n`
       code += '  content: "";\n'
       code += '  position: absolute;\n'
       code += '  inset: 0;\n'
@@ -530,26 +533,29 @@ function generateRainbowCSS(config: RainbowConfig): string {
       code += '  background-color: var(--nav-rainbow-color);\n'
       code += '}\n'
 
-      // 颜色变量
+      // 颜色变量（nth-child 逐个分配）
       colors.forEach((color, i) => {
-        code += `${titleSelectors[i]} {\n`
-        code += `  --nav-rainbow-color: ${applyOpacity(color, pool.opacity)};\n`
+        code += `.${el}:nth-child(${colors.length}n+${i + 1} of .${el}) > .${el}-title {\n`
+        code += `  --nav-rainbow-color: ${color};\n`
         code += '}\n'
       })
 
     } else if (mode === 'text') {
-      // 文字模式：color + --filetree-icon-color
+      // 文字模式：color + --filetree-icon-color（共用属性，不含 nth-child）
+      code += `.${el} > .${el}-title {\n`
+      code += '  color: var(--nav-rainbow-color);\n'
+      code += '  --filetree-icon-color: var(--nav-rainbow-color);\n'
+      code += '}\n'
+
+      // 颜色变量（nth-child 逐个分配）
       colors.forEach((color, i) => {
-        const applied = applyOpacity(color, pool.opacity)
-        code += `${titleSelectors[i]} {\n`
-        code += `  --nav-rainbow-color: ${applied};\n`
-        code += '  color: var(--nav-rainbow-color);\n'
-        code += '  --filetree-icon-color: var(--nav-rainbow-color);\n'
+        code += `.${el}:nth-child(${colors.length}n+${i + 1} of .${el}) > .${el}-title {\n`
+        code += `  --nav-rainbow-color: ${color};\n`
         code += '}\n'
       })
 
     } else if (mode === 'border') {
-      // 边框模式：使用 ::after 伪元素设置边框（与背景模式相同的目标元素）
+      // 边框模式：::after 伪元素设置边框（共用样式，不含 nth-child）
       const bc = pool.borderConfig || { left: 'normal', right: 'normal', topBottom: 'both' }
       const normalW = '2px'
       const boldW = '4px'
@@ -558,8 +564,7 @@ function generateRainbowCSS(config: RainbowConfig): string {
       const topW = bc.topBottom === 'both' ? normalW : '0px'
       const bottomW = bc.topBottom !== 'none' ? normalW : '0px'
 
-      // ::after 共用样式：绝对定位 + 边框
-      code += afterSelectors.join(',\n') + ' {\n'
+      code += `.${el} > .${el}-title > .${el}-title-content::after {\n`
       code += '  content: "";\n'
       code += '  position: absolute;\n'
       code += '  inset: 0;\n'
@@ -573,10 +578,10 @@ function generateRainbowCSS(config: RainbowConfig): string {
       code += '  border-color: var(--nav-rainbow-color);\n'
       code += '}\n'
 
-      // 颜色变量
+      // 颜色变量（nth-child 逐个分配）
       colors.forEach((color, i) => {
-        code += `${titleSelectors[i]} {\n`
-        code += `  --nav-rainbow-color: ${applyOpacity(color, pool.opacity)};\n`
+        code += `.${el}:nth-child(${colors.length}n+${i + 1} of .${el}) > .${el}-title {\n`
+        code += `  --nav-rainbow-color: ${color};\n`
         code += '}\n'
       })
     }
@@ -831,7 +836,7 @@ export function generateSnippet(
   }).replace(/\//g, '-')
 
   let code = `/**
- * 文件树定制 CSS Snippet（图标 + 隐藏规则）
+ * 文件树定制 CSS Snippet（彩虹 + 图标 + 隐藏规则）
  * @author: 稻米鼠
  * @generated: ${date}
  */
@@ -843,6 +848,7 @@ export function generateSnippet(
   }
 
   if (iconRules.length > 0) {
+    code += '\n/** -------- 图标前置元素通用样式 -------- */\n'
     code += `.nav-folder > .nav-folder-title > .nav-folder-title-content::before,
 .nav-file > .nav-file-title > .nav-file-title-content::before {
   margin-right: .1rem;
@@ -855,7 +861,7 @@ export function generateSnippet(
 
     // Emoji 图标：每条规则独立输出 content
     if (emojiRules.length > 0) {
-      code += '\n/** -------- 图标规则（Emoji） -------- */\n'
+      code += '\n/** -------- Emoji 图标规则 -------- */\n'
       emojiRules.forEach((rule) => {
         const selectors = generateIconSelectors(rule)
         const emojiWithVS = rule.emoji || ''

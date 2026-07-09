@@ -9,7 +9,7 @@
 import type { Component } from 'vue'
 
 /** 工具分组标识（新增分组时扩展此联合类型） */
-export type ToolGroup = '文本处理' | '格式转换' | '编码解码' | '计算工具' | '开发者' | 'Obsidian'
+export type ToolGroup = '文本处理' | '格式转换' | '编码解码' | '计算工具' | '开发者' | '图片处理' | 'Obsidian'
 
 /** 分组配色映射：分组名 → 对应的 CSS 变量名（主色 + 浅背景色） */
 export const groupColorMap: Record<ToolGroup, { color: string; soft: string }> = {
@@ -18,6 +18,7 @@ export const groupColorMap: Record<ToolGroup, { color: string; soft: string }> =
   '编码解码': { color: 'var(--color-group-code)', soft: 'var(--color-group-code-soft)' },
   '计算工具': { color: 'var(--color-group-calc)', soft: 'var(--color-group-calc-soft)' },
   '开发者': { color: 'var(--color-group-dev)', soft: 'var(--color-group-dev-soft)' },
+  '图片处理': { color: 'var(--color-group-image)', soft: 'var(--color-group-image-soft)' },
   'Obsidian': { color: 'var(--color-group-obsidian)', soft: 'var(--color-group-obsidian-soft)' },
 }
 

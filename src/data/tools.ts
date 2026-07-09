@@ -19,4 +19,13 @@ export const tools: ToolMeta[] = [
     keywords: ['Obsidian', '文件树', '图标', 'CSS', 'Snippet', 'emoji', '隐藏'],
     entry: () => import('@/tools/obsidian-file-tree/index.vue'),
   },
+  {
+    id: 'browser-header',
+    name: '浏览器头截图生成器',
+    description: '为图片添加逼真的浏览器窗口头部，支持自定义标题、网址和主题色调',
+    icon: '🖼️',
+    group: '图片处理',
+    keywords: ['浏览器', '截图', '图片', 'browser', 'header', 'screenshot', '地址栏'],
+    entry: () => import('@/tools/browser-header/index.vue'),
+  },
 ]
