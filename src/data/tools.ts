@@ -28,4 +28,13 @@ export const tools: ToolMeta[] = [
     keywords: ['浏览器', '截图', '图片', 'browser', 'header', 'screenshot', '地址栏'],
     entry: () => import('@/tools/browser-header/index.vue'),
   },
+  {
+    id: 'md2img',
+    name: 'Markdown 转小红书图片',
+    description: '将 Markdown 转换为小红书 3:4 比例图片，支持多主题、分页、Obsidian 扩展语法',
+    icon: '📄',
+    group: '图片处理',
+    keywords: ['Markdown', '小红书', '图片', 'md2img', 'Obsidian', 'callout', '分页', '主题'],
+    entry: () => import('@/tools/md2img/index.vue'),
+  },
 ]

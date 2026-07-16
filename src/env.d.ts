@@ -13,3 +13,16 @@ declare module '*.vue' {
   const component: DefineComponent<Record<string, never>, Record<string, never>, unknown>
   export default component
 }
+
+// markdown-it 插件类型声明（无官方 @types）
+declare module 'markdown-it-mark' {
+  import type MarkdownIt from 'markdown-it'
+  const markdownItMark: MarkdownIt.PluginSimple
+  export default markdownItMark
+}
+
+declare module 'markdown-it-obsidian-callouts' {
+  import type MarkdownIt from 'markdown-it'
+  const markdownItObsidianCallouts: MarkdownIt.PluginSimple
+  export default markdownItObsidianCallouts
+}

@@ -13,6 +13,10 @@
 | VueUse | ^14.3.0 | 组合式工具库（`useColorMode`、`useClipboard` 等） |
 | Tailwind CSS v3 | ^3.4.19 | 原子化 CSS（主题色映射到 CSS 变量） |
 | lucide-vue-next | ^0.577.0 | 图标库（Vue 3 组件，统一图标风格） |
+| markdown-it | ^14.3.0 | Markdown 解析（md2img 用，含 mark / obsidian-callouts 插件） |
+| highlight.js | ^11.11.1 | 代码语法高亮（md2img 用） |
+| html-to-image | ^1.11.13 | DOM 转 PNG（md2img / browser-header 用） |
+| JSZip | ^3.10.1 | 批量打包下载 ZIP（md2img 用） |
 
 ## 二、项目结构
 
@@ -24,6 +28,8 @@ src/
 │       ├── BaseLayout.vue      # 基础布局（透传 props 和 slots 给 AppHeader）
 │       ├── ThemeToggle.vue     # 明暗主题切换（lucide Sun/Moon 图标）
 │       └── ToolCard.vue        # 工具卡片（lucide ArrowRight 图标）
+├── composables/
+│   └── useLocalStorage.ts      # 通用存储 composable（useLocalStorage / useMultiLocalStorage）
 ├── data/
 │   ├── tools.ts                # 工具注册表（路由据此自动生成）
 │   ├── gradients.ts            # 渐变预设（31 种精选 + randomGradient()）
@@ -34,11 +40,20 @@ src/
 │   ├── main.css                # 全局入口
 │   └── theme.css               # 主题变量（亮色 + 暗色）
 ├── tools/                      # 工具实现（每个工具一个目录）
+│   ├── browser-header/         # 浏览器头截图生成器
+│   │   ├── index.vue           # UI 组件
+│   │   └── logic.ts            # 核心逻辑（DOM 渲染 + html-to-image 捕获 + 批量处理）
+│   ├── md2img/                 # Markdown 转小红书图片
+│   │   ├── index.vue           # UI 组件（设置面板 + 缩略图预览 + 流式渲染）
+│   │   ├── logic.ts            # 核心逻辑（块级 PNG + 像素扫描分页 + Canvas 合成）
+│   │   └── themes.ts           # 主题系统（3 套主题变量 + 共用样式 + callout + hljs）
 │   └── obsidian-file-tree/     # Obsidian 文件树定制器
 │       ├── index.vue           # UI 组件（表单/文本双模式）
 │       └── logic.ts            # 核心逻辑（规则解析、CSS 生成、彩虹功能）
 ├── types/
 │   └── tool.ts                 # 工具元数据类型
+├── utils/
+│   └── storage.ts              # StorageManager 底层工具类
 ├── views/
 │   ├── Home.vue                # 入口页（分组展示工具卡片）
 │   └── ToolNotFound.vue        # 404 页
